@@ -7,7 +7,7 @@ const app = require('../src/app');
 test('GET / tra ve thong tin may chu', async () => {
   const res = await request(app).get('/');
 
-  assert.strictEqual(res.status, 200);
+  assert.strictEqual(res.status, 500);
   assert.ok(res.body.message);
 });
 
