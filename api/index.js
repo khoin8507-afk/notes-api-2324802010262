@@ -1,17 +1,24 @@
-
+const mongoose = require('mongoose');
 const app = require('../src/app');
 const { connectDB } = require('../src/db');
 
 let ready;
 
 module.exports = async (req, res) => {
-  ready ??= connectDB(process.env.MONGODB_URI)
-    .catch((err) => {
-      ready = undefined;
-      throw err;
-    });
+  if (mongoose.connection.readyState !== 1) {
+    ready ??= connectDB(process.env.MONGODB_URI, 1)
+      .catch((err) => {
+        console.error(
+          'Không kết nối được cơ sở dữ liệu:',
+          err.name
+        );
+      })
+      .finally(() => {
+        ready = undefined;
+      });
 
-  await ready;
+    await ready;
+  }
 
   return app(req, res);
 };
