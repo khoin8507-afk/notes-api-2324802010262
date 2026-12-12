@@ -4,6 +4,7 @@ const os = require('os');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const mongoose = require('mongoose');
+const { register, metricsMiddleware } = require('./metrics');
 
 const notesRouter = require('./routes/notes');
 const authRouter = require('./routes/auth');
@@ -18,6 +19,9 @@ app.set('trust proxy', 1);
 
 // Bo sung HTTP Security Headers
 app.use(helmet());
+
+// Prometheus Metrics - Bai 6
+app.use(metricsMiddleware);
 
 // Gioi han kich thuoc JSON request
 app.use(express.json({ limit: '100kb' }));
@@ -53,6 +57,17 @@ app.get('/', (req, res) => {
 
 // Notes API - Bai 3 va Bai 4
 // Health check - Bai 6
+// Internal metrics - Bai 6
+if (
+  process.env.ENABLE_METRICS === 'true' &&
+  process.env.VERCEL !== '1'
+) {
+  app.get('/metrics', async (req, res) => {
+    res.set('Content-Type', register.contentType);
+    res.end(await register.metrics());
+  });
+}
+
 app.get('/health', (req, res) => {
   const dbUp = mongoose.connection.readyState === 1;
 
